@@ -1,11 +1,12 @@
 [package]
 name = "pepa-test-signals"
-version = "0.0.0"
+version.workspace = true
 description = "What tests wait on instead of a deadline (test-only)."
 edition.workspace = true
 license.workspace = true
+repository.workspace = true
 rust-version.workspace = true
-publish.workspace = true
+publish = false
 
 [dependencies]
 metrics.workspace = true

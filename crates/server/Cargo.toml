@@ -1,11 +1,11 @@
 [package]
 name = "pepa-server"
-version = "0.0.0"
+version.workspace = true
 description = "The live process: threads, connections, pushes, HTTP routes, rooms and the inbox thread."
 edition.workspace = true
 license.workspace = true
+repository.workspace = true
 rust-version.workspace = true
-publish.workspace = true
 
 [dependencies]
 bytes.workspace = true
@@ -15,15 +15,15 @@ hyper = { workspace = true, features = ["http1", "http2", "server"] }
 hyper-util = { workspace = true, features = ["server", "tokio"] }
 libc.workspace = true
 listenfd.workspace = true
-pepa-frames = { path = "../frames" }
-pepa-lifecycle = { path = "../lifecycle" }
-pepa-listener = { path = "../listener" }
-pepa-primitives = { path = "../primitives", features = ["sqlite"] }
-pepa-runtime = { path = "../runtime" }
-pepa-store = { path = "../store" }
-pepa-telemetry = { path = "../telemetry", default-features = false }
-pepa-test-signals = { path = "../test-signals", optional = true }
-pepa-tls = { path = "../tls" }
+pepa-frames.workspace = true
+pepa-lifecycle.workspace = true
+pepa-listener.workspace = true
+pepa-primitives = { workspace = true, features = ["sqlite"] }
+pepa-runtime.workspace = true
+pepa-store.workspace = true
+pepa-telemetry.workspace = true
+pepa-test-signals = { workspace = true, optional = true }
+pepa-tls.workspace = true
 rustix = { workspace = true, features = ["net"] }
 serde = { workspace = true, features = ["derive"] }
 serde_json.workspace = true

@@ -1,11 +1,12 @@
 [package]
 name = "pepa-example-counter"
-version = "0.0.0"
+version.workspace = true
 description = "The example app, its simulation tests and the program that serves it."
 edition.workspace = true
 license.workspace = true
+repository.workspace = true
 rust-version.workspace = true
-publish.workspace = true
+publish = false
 
 [[bin]]
 name = "counter"
@@ -13,14 +14,14 @@ path = "src/main.rs"
 
 [dependencies]
 hyper.workspace = true
-pepa-frames = { path = "../../crates/frames" }
-pepa-lifecycle = { path = "../../crates/lifecycle" }
-pepa-primitives = { path = "../../crates/primitives", features = ["sqlite"] }
-pepa-runtime = { path = "../../crates/runtime" }
-pepa-server = { path = "../../crates/server" }
-pepa-store = { path = "../../crates/store" }
-pepa-telemetry = { path = "../../crates/telemetry", default-features = false }
-pepa-tls = { path = "../../crates/tls" }
+pepa-frames.workspace = true
+pepa-lifecycle.workspace = true
+pepa-primitives = { workspace = true, features = ["sqlite"] }
+pepa-runtime.workspace = true
+pepa-server.workspace = true
+pepa-store.workspace = true
+pepa-telemetry.workspace = true
+pepa-tls.workspace = true
 rcgen = { workspace = true, features = ["aws_lc_rs", "pem"] }
 serde = { workspace = true, features = ["derive"] }
 serde_json.workspace = true

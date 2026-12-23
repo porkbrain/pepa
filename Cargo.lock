@@ -1531,7 +1531,7 @@ dependencies = [
 
 [[package]]
 name = "pepa-example-counter"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "hyper",
  "pepa-frames",
@@ -1557,7 +1557,7 @@ dependencies = [
 
 [[package]]
 name = "pepa-frames"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "pepa-lifecycle",
  "pepa-primitives",
@@ -1570,7 +1570,7 @@ dependencies = [
 
 [[package]]
 name = "pepa-lifecycle"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "pepa-primitives",
  "serde",
@@ -1579,7 +1579,7 @@ dependencies = [
 
 [[package]]
 name = "pepa-listener"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "bytes",
  "http-body-util",
@@ -1597,7 +1597,7 @@ dependencies = [
 
 [[package]]
 name = "pepa-primitives"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "pepa-primitives",
  "rusqlite",
@@ -1610,7 +1610,7 @@ dependencies = [
 
 [[package]]
 name = "pepa-process-harness"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "command-fds",
  "pepa-lifecycle",
@@ -1622,7 +1622,7 @@ dependencies = [
 
 [[package]]
 name = "pepa-runtime"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "pepa-lifecycle",
  "pepa-primitives",
@@ -1640,7 +1640,7 @@ dependencies = [
 
 [[package]]
 name = "pepa-server"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "bytes",
  "command-fds",
@@ -1683,7 +1683,7 @@ dependencies = [
 
 [[package]]
 name = "pepa-store"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "divan",
  "pepa-primitives",
@@ -1696,7 +1696,7 @@ dependencies = [
 
 [[package]]
 name = "pepa-telemetry"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "bytes",
  "http-body-util",
@@ -1721,7 +1721,7 @@ dependencies = [
 
 [[package]]
 name = "pepa-test-signals"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "metrics",
  "metrics-util",
@@ -1730,7 +1730,7 @@ dependencies = [
 
 [[package]]
 name = "pepa-tls"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "rcgen",
  "serde",

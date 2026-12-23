@@ -1,11 +1,11 @@
 [package]
 name = "pepa-telemetry"
-version = "0.0.0"
+version.workspace = true
 description = "The log, metrics and traces every binary sets up."
 edition.workspace = true
 license.workspace = true
+repository.workspace = true
 rust-version.workspace = true
-publish.workspace = true
 
 [dependencies]
 bytes.workspace = true
@@ -18,7 +18,7 @@ metrics-process.workspace = true
 opentelemetry = { workspace = true, optional = true }
 opentelemetry-otlp = { workspace = true, features = ["http-proto", "reqwest-blocking-client", "trace"], optional = true }
 opentelemetry_sdk = { workspace = true, features = ["trace"], optional = true }
-pepa-test-signals = { path = "../test-signals", optional = true }
+pepa-test-signals = { workspace = true, optional = true }
 serde = { workspace = true, features = ["derive"] }
 thiserror.workspace = true
 tokio = { workspace = true, features = ["net", "rt", "time"] }

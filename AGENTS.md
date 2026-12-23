@@ -23,7 +23,7 @@ The root `README.md` says what it is and lists the crates and the example.
   READMEs say what the code can't, as a tree with the module docs, and never restate constants, recipes or metric names.
   No README over 1,800 words or 350 lines (`just docs-budget`), and no other document over 500 lines.
   Markdown puts each sentence on its own line.
-- Every dependency is pinned to its exact version (`=x.y.z`) in the root manifest; never update or widen one unasked.
+- Every dependency names its minimum version (`x.y.z`) in the root manifest and builds run `--locked` against `Cargo.lock`; never update or widen one unasked.
 - `otlp` on `pepa-telemetry` is the one cargo feature that changes what a service does; `sqlite` and `schemars` on `pepa-primitives` only add implementations and helpers.
   Add no other; `testing` features are for tests alone.
 - Comment only a non-obvious why: an invariant, a race, a reason.

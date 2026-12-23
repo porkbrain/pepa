@@ -3,51 +3,62 @@ resolver = "3"
 members = ["crates/*", "examples/*"]
 
 [workspace.package]
+version = "0.1.0"
 edition = "2024"
 license = "0BSD"
+repository = "https://github.com/porkbrain/pepa"
 rust-version = "1.100"
-publish = false
 
 [workspace.dependencies]
-bytes = "=1.12.2"
-command-fds = "=0.3.4"
-divan = "=0.1.21"
-flate2 = { version = "=1.1.11", default-features = false, features = ["zlib-rs"] }
-futures-util = { version = "=0.3.34", default-features = false }
-http-body-util = "=0.1.5"
-hyper = "=1.13.1"
-hyper-util = "=0.1.22"
-libc = "=0.2.192"
-libtest-mimic = "=0.8.2"
-listenfd = "=1.0.2"
-metrics = "=0.24.6"
-metrics-exporter-prometheus = { version = "=0.18.3", default-features = false }
-metrics-process = "=2.4.3"
-metrics-util = { version = "=0.20.4", default-features = false }
-opentelemetry = "=0.33.1"
-opentelemetry-otlp = { version = "=0.33.1", default-features = false }
-opentelemetry_sdk = { version = "=0.33.1", default-features = false }
-postcard = "=1.2.0"
-proptest = "=1.12.0"
-rcgen = { version = "=0.14.12", default-features = false }
-rusqlite = "=0.44.0"
-rustix = "=1.1.7"
-schemars = "=1.2.3"
-serde = "=1.0.230"
-serde_json = "=1.0.157"
-sha2 = "=0.11.3"
-tempfile = "=3.27.0"
-thiserror = "=2.0.23"
-tokio = "=1.55.0"
-tokio-rustls = "=0.26.6"
-tokio-tungstenite = "=0.30.0"
-toml = "=1.2.3"
-tracing = "=0.1.45"
-tracing-opentelemetry = "=0.34.0"
-tracing-subscriber = "=0.3.24"
-tungstenite = "=0.30.0"
-uuid = "=1.30.0"
-x509-parser = "=0.18.1"
+bytes = "1.12.2"
+command-fds = "0.3.4"
+divan = "0.1.21"
+flate2 = { version = "1.1.11", default-features = false, features = ["zlib-rs"] }
+futures-util = { version = "0.3.34", default-features = false }
+http-body-util = "0.1.5"
+hyper = "1.13.1"
+hyper-util = "0.1.22"
+libc = "0.2.192"
+libtest-mimic = "0.8.2"
+listenfd = "1.0.2"
+metrics = "0.24.6"
+metrics-exporter-prometheus = { version = "0.18.3", default-features = false }
+metrics-process = "2.4.3"
+metrics-util = { version = "0.20.4", default-features = false }
+opentelemetry = "0.33.1"
+opentelemetry-otlp = { version = "0.33.1", default-features = false }
+opentelemetry_sdk = { version = "0.33.1", default-features = false }
+pepa-frames = { version = "0.1.0", path = "crates/frames" }
+pepa-lifecycle = { version = "0.1.0", path = "crates/lifecycle" }
+pepa-listener = { version = "0.1.0", path = "crates/listener" }
+pepa-primitives = { version = "0.1.0", path = "crates/primitives" }
+pepa-runtime = { version = "0.1.0", path = "crates/runtime" }
+pepa-server = { version = "0.1.0", path = "crates/server" }
+pepa-store = { version = "0.1.0", path = "crates/store" }
+pepa-telemetry = { version = "0.1.0", path = "crates/telemetry", default-features = false }
+pepa-test-signals = { version = "0.1.0", path = "crates/test-signals" }
+pepa-tls = { version = "0.1.0", path = "crates/tls" }
+postcard = "1.2.0"
+proptest = "1.12.0"
+rcgen = { version = "0.14.12", default-features = false }
+rusqlite = "0.44.0"
+rustix = "1.1.7"
+schemars = "1.2.3"
+serde = "1.0.230"
+serde_json = "1.0.157"
+sha2 = "0.11.3"
+tempfile = "3.27.0"
+thiserror = "2.0.23"
+tokio = "1.55.0"
+tokio-rustls = "0.26.6"
+tokio-tungstenite = "0.30.0"
+toml = "1.2.3"
+tracing = "0.1.45"
+tracing-opentelemetry = "0.34.0"
+tracing-subscriber = "0.3.24"
+tungstenite = "0.30.0"
+uuid = "1.30.0"
+x509-parser = "0.18.1"
 
 [workspace.lints.rust]
 unsafe_code = "forbid"

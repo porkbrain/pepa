@@ -1,11 +1,11 @@
 [package]
 name = "pepa-primitives"
-version = "0.0.0"
+version.workspace = true
 description = "Generic ids, log positions, limits, wall-clock timestamps, bearer tokens, integers a browser reads exactly, a panic-abort hook and SQLite connection helpers."
 edition.workspace = true
 license.workspace = true
+repository.workspace = true
 rust-version.workspace = true
-publish.workspace = true
 
 [dependencies]
 rusqlite = { workspace = true, optional = true, features = ["bundled"] }
