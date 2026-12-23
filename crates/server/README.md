@@ -1,0 +1,26 @@
+# pepa-server
+
+Live process shell for in-memory log-backed services above `pepa-listener`, `pepa-lifecycle`, `pepa-store` and `pepa-runtime`.
+It runs on `tokio` and `std` threads, opting out of the workspace clock lints with its own `clippy.toml`, and records no metrics directly so each binary owns its metric namespace through observer traits.
+The workspace's `examples/counter` is a complete small service to start from, with a client to try it.
+The process tests (`tests/process/`) run a `Counter` service's own binary under `pepa-process-harness`: rooms, handoffs, crashes, fallbacks and refused starts.
+The client tests (`src/clients/tests/`) open real sockets and `HTTP` connections to a server whose simulation the test plays, most of them on a clock only the test moves.
+
+## Entry point and threads
+
+- **Service runner** (`runner.rs`, `ports.rs`, `events.rs`): `run` drives a `Service` implementation through `pepa_runtime::Driver` and `RealPorts`, handling socket activation (`LISTEN_FDS`) or direct `TCP` bind, `SIGUSR1` `TLS` reload, `/metrics` `SO_REUSEPORT` scraping while active, `SIGTERM`/`SIGINT` drains, `SIGHUP` peer handoffs, `systemd` barriers on a dedicated worker thread, and `EXIT_UNRECOVERABLE` on fatal errors.
+- **Peer handoff link** (`link.rs`): `Link` and `LinkSender` frame newline-delimited peer messages (including `RoomHandover` payloads) over a `UnixStream` socketpair between predecessor and successor processes.
+- **Lifecycle spans** (`lifecycle_states.rs`): `LifecycleStates` tracks always-sampled root spans across cold start, predecessor handoff, successor handoff (`TRACEPARENT` propagation when the binary's `pepa-telemetry` has `otlp`) and shutdown, reporting transitions to `LifecycleObserver`.
+- **Simulation, store and snapshot threads** (`threads.rs`, `threads/work_reader.rs`): `start_threads` spawns the takeover `Store` thread, the `Simulation` thread (`Live<A>`, command batches, outside-change pages, `Projections<A>`, `StandingSource<A>`, snapshot encoding) and the `write_snapshots` retention thread, plus `StoreMeter` for periodic `SQLite` file and unfolded-fact readings.
+- **Optional inbox** (`inbox.rs`, `inbox/pending.rs`, `inbox_slot.rs`): `InboxThread` drives any `ServedInbox` on its own `SQLite` connection opened after takeover, folding stored facts, merging quiet-period `PendingFactsAt`, applying `InboxMark` frames and coalescing per-connection snapshots and marks in `InboxSlot`; services without an inbox pass `NoInbox` and spawn no inbox thread.
+- **Outside changes** (`threads.rs`): `ChangePoller` spawns a background poller on `StartAccepting` feeding `ChangeSink` (`Work::Changes`) and aborts it on `StopAccepting`; `()` is a no-op poller.
+- **In-process rooms** (`rooms.rs`): `ServiceRooms` and `RoomSockets` (`NoRooms` when unused) route authenticated room `WebSocket` upgrades, pause and hand over active rooms via `RoomHandover` across `SwitchAt` and `SnapshotAt`, receive live committed `LogEntry` batches after `SQLite` append, and submit settlement commands back through `CommandSink`.
+
+## Connections, pushes and routes
+
+- **Admission and registry** (`clients.rs`, `clients/connection.rs`, `clients/http.rs`, `clients/registry.rs`, `clients/reasons.rs`, `standing.rs`): `accept` and `Gate` enforce global and per-address (`IPv4` or `IPv6` `/48`) handshake caps with stalled pre-request eviction, `OriginPolicy`, protocol-hash checks on `WebSocket` upgrades, `Authenticator` verification (with `CredentialRenewal` checks), `Standing` ban and `ChangeSeq` join-wait gating, per-caller reopen/socket/`HTTP` caps, `WelcomeBuilder` (`DefaultWelcome`), and `ClientFrames` (`RequestOnlyFrames` when `NoInbox` is used).
+- **Latest-only pushes** (`pushes.rs`): `PushChannels`, `Outbox` and `Pushes` coalesce shared `SharedPushKey` broadcasts and per-caller `ProjectionPartKey` slices alongside `pepa_frames::ServiceView`, supporting part withdrawals before re-adds via `ProjectionPartKey::is_withdrawal` and `ProjectionPartKey::withdrawn_by`.
+- **Custom `HTTP` routes and `SQLite` readers** (`clients/http.rs`, `routes.rs`, `http_slots.rs`): `HttpRoutes` runs behind `Authenticator`, `Standing`, `HttpSlots` and `UnreadBodies` caps alongside `HttpSurface` hooks for unauthenticated assets, custom refusal responses and authenticated fallbacks; `Readers` pools `ReadOnlyStore` connections on `tokio`'s blocking pool with global and per-caller concurrency limits.
+- **`WebSocket` framing and stateless `permessage-deflate`** (`ws.rs`): `Socket` (`SocketConfig`) drives server-role RFC 6455 text and binary framing (`Incoming::Text`, `Incoming::Binary`) over an upgraded stream, answering `Ping` frames, enforcing incoming byte caps before and during inflation, and completing close handshakes.
+  `WireMessage` and `BinaryMessage` deflate payloads lazily from `MIN_COMPRESS_BYTES` up once across recipients, and `pieces` / `pieces_of` split outgoing payloads at `PIECE` with `RSV1` on the first frame alone.
+- **Monotonic service clock and intake flags** (`time.rs`, `time/held.rs` under `testing`, `flags.rs`): `ServiceClock` tracks monotonic service time (`ServiceClock::now`, `ServiceClock::reach`) alongside raw wall time for outside credentials (`ServiceClock::wall_now`), with `HeldWall` for deterministic tests; `IntakeFlags` stores `Intake` and `Freeze` atomically.

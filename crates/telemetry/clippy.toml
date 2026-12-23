@@ -1,0 +1,19 @@
+# Measuring takes real time. Random hashing and OS randomness stay disallowed.
+
+doc-valid-idents = ["Litestream", "OpenTelemetry", "SQLite", "WebSocket", "WebSockets", ".."]
+
+disallowed-types = [
+    { path = "std::collections::HashMap", reason = "iteration order is random per process; use BTreeMap or IndexMap with a fixed hasher" },
+    { path = "std::collections::HashSet", reason = "iteration order is random per process; use BTreeSet or IndexSet with a fixed hasher" },
+    { path = "getrandom::SysRng", reason = "draws must be derived from a seed plus stable inputs", allow-invalid = true },
+]
+
+disallowed-methods = [
+    { path = "getrandom::fill", reason = "draws must be derived from a seed plus stable inputs", allow-invalid = true },
+    { path = "getrandom::fill_uninit", reason = "draws must be derived from a seed plus stable inputs", allow-invalid = true },
+    { path = "getrandom::u32", reason = "draws must be derived from a seed plus stable inputs", allow-invalid = true },
+    { path = "getrandom::u64", reason = "draws must be derived from a seed plus stable inputs", allow-invalid = true },
+    { path = "uuid::Uuid::new_v4", reason = "draws OS randomness", allow-invalid = true },
+    { path = "uuid::Uuid::new_v7", reason = "draws OS randomness for the random bits", allow-invalid = true },
+    { path = "uuid::Uuid::now_v7", reason = "reads the wall clock and draws OS randomness", allow-invalid = true },
+]

@@ -1,0 +1,4 @@
+# Share compiled dependencies across worktrees with sccache.
+# `sccache` resolves from PATH so cargo passes identical flags in every worktree.
+[build]
+rustc-wrapper = "sccache"

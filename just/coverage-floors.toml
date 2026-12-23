@@ -1,0 +1,20 @@
+# Each workspace crate's lowest line coverage, in whole percent, that
+# `just cov-floors` accepts. The recipe raises floors up to 90% as coverage
+# rises and records the day it measured on.
+# Lower a floor by hand only when a change removes well-tested code or adds
+# code no test run can execute, and say why in its commit.
+measured_on = 2026-12-23
+
+[crates]
+"pepa-example-counter" = 90
+"pepa-frames" = 90
+"pepa-lifecycle" = 90
+"pepa-listener" = 90
+"pepa-primitives" = 90
+"pepa-process-harness" = 90
+"pepa-runtime" = 90
+"pepa-server" = 90
+"pepa-store" = 90
+"pepa-telemetry" = 90
+"pepa-test-signals" = 90
+"pepa-tls" = 90

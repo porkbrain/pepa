@@ -1,0 +1,5 @@
+/target
+/.claude/worktrees/
+# Local scratch work, never committed.
+/.tmp/
+__pycache__/

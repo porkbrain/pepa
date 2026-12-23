@@ -1,0 +1,33 @@
+[package]
+name = "pepa-listener"
+version = "0.0.0"
+description = "TCP accept and drain loop, TLS and first-request deadlines, HTTP graceful shutdown and systemd notices."
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+hyper = { workspace = true, features = ["http1", "http2", "server"] }
+pepa-test-signals = { path = "../test-signals", optional = true }
+rustix = { workspace = true, features = ["event", "net", "pipe", "time"] }
+tokio = { workspace = true, features = ["macros", "net", "rt", "sync", "time"] }
+tokio-rustls.workspace = true
+tracing.workspace = true
+
+[features]
+# Deadlines recorded so other crates' paused-clock tests can move the clock to them.
+testing = ["dep:pepa-test-signals"]
+
+[dev-dependencies]
+bytes.workspace = true
+http-body-util.workspace = true
+hyper = { workspace = true, features = ["client"] }
+hyper-util = { workspace = true, features = ["tokio"] }
+pepa-listener = { path = ".", features = ["testing"] }
+pepa-test-signals = { path = "../test-signals" }
+rcgen = { workspace = true, features = ["aws_lc_rs", "pem"] }
+tempfile.workspace = true
+tokio = { workspace = true, features = ["io-util", "test-util"] }
+
+[lints]
+workspace = true

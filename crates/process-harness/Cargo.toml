@@ -1,0 +1,18 @@
+[package]
+name = "pepa-process-harness"
+version = "0.0.0"
+description = "Runs a service's real binary under an imitation of its systemd unit, to hand it over, crash it and stop it (test-only)."
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+command-fds.workspace = true
+pepa-lifecycle = { path = "../lifecycle" }
+pepa-primitives = { path = "../primitives" }
+pepa-runtime = { path = "../runtime" }
+rustix = { workspace = true, features = ["event", "net", "process"] }
+tokio = { workspace = true, features = ["macros", "rt", "signal"] }
+
+[lints]
+workspace = true

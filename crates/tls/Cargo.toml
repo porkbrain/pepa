@@ -1,0 +1,20 @@
+[package]
+name = "pepa-tls"
+version = "0.0.0"
+description = "The [tls] config section and the rustls server config it makes."
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+serde = { workspace = true, features = ["derive"] }
+thiserror.workspace = true
+tokio-rustls.workspace = true
+x509-parser.workspace = true
+
+[dev-dependencies]
+rcgen = { workspace = true, features = ["aws_lc_rs", "pem"] }
+tempfile.workspace = true
+
+[lints]
+workspace = true

@@ -1,0 +1,70 @@
+[package]
+name = "pepa-server"
+version = "0.0.0"
+description = "The live process: threads, connections, pushes, HTTP routes, rooms and the inbox thread."
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+bytes.workspace = true
+command-fds.workspace = true
+flate2.workspace = true
+hyper = { workspace = true, features = ["http1", "http2", "server"] }
+hyper-util = { workspace = true, features = ["server", "tokio"] }
+libc.workspace = true
+listenfd.workspace = true
+pepa-frames = { path = "../frames" }
+pepa-lifecycle = { path = "../lifecycle" }
+pepa-listener = { path = "../listener" }
+pepa-primitives = { path = "../primitives", features = ["sqlite"] }
+pepa-runtime = { path = "../runtime" }
+pepa-store = { path = "../store" }
+pepa-telemetry = { path = "../telemetry", default-features = false }
+pepa-test-signals = { path = "../test-signals", optional = true }
+pepa-tls = { path = "../tls" }
+rustix = { workspace = true, features = ["net"] }
+serde = { workspace = true, features = ["derive"] }
+serde_json.workspace = true
+thiserror.workspace = true
+tokio = { workspace = true, features = ["fs", "io-util", "macros", "net", "rt-multi-thread", "signal", "sync", "time"] }
+tokio-rustls.workspace = true
+tracing.workspace = true
+tungstenite.workspace = true
+uuid = { workspace = true, features = ["serde"] }
+
+[features]
+# Exposes held service clocks, test wake signals and inbox test hooks.
+testing = ["dep:pepa-test-signals"]
+
+[dev-dependencies]
+futures-util = { workspace = true, features = ["sink"] }
+http-body-util.workspace = true
+hyper = { workspace = true, features = ["client"] }
+libtest-mimic.workspace = true
+pepa-example-counter = { path = "../../examples/counter" }
+pepa-frames = { path = "../frames", features = ["testing"] }
+pepa-listener = { path = "../listener", features = ["testing"] }
+pepa-process-harness = { path = "../process-harness" }
+pepa-runtime = { path = "../runtime", features = ["testing"] }
+pepa-server = { path = ".", features = ["testing"] }
+# Store files at a schema this build is ahead of or behind.
+pepa-store = { path = "../store", features = ["testing"] }
+pepa-test-signals = { path = "../test-signals" }
+proptest.workspace = true
+rcgen = { workspace = true, features = ["aws_lc_rs", "pem"] }
+rustix = { workspace = true, features = ["event", "net", "process"] }
+serde = { workspace = true, features = ["derive"] }
+serde_json.workspace = true
+tempfile.workspace = true
+tokio = { workspace = true, features = ["macros", "rt", "test-util"] }
+tokio-tungstenite.workspace = true
+toml.workspace = true
+tracing-subscriber = { workspace = true, features = ["fmt"] }
+
+[[test]]
+name = "process"
+harness = false
+
+[lints]
+workspace = true

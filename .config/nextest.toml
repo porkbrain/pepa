@@ -1,0 +1,16 @@
+[profile.default]
+# Signal-driven tests never time out internally, so a broken wait hangs until nextest terminates it.
+slow-timeout = { period = "60s", terminate-after = 5 }
+
+# Soak runs draw many property-test cases and can exceed the default cap.
+[profile.soak]
+slow-timeout = { period = "60s" }
+
+# Coverage instrumentation slows process and property tests past the default cap.
+[profile.coverage]
+slow-timeout = { period = "60s" }
+
+# Start the multi-process integration suite first so it overlaps with unit tests.
+[[profile.default.overrides]]
+filter = 'binary_id(pepa-server::process)'
+priority = 100

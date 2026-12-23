@@ -1,0 +1,29 @@
+[package]
+name = "pepa-runtime"
+version = "0.0.0"
+description = "The driver, its ports, the App and Projections traits, envelope, steps, peer protocol and crash points."
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+pepa-lifecycle = { path = "../lifecycle" }
+pepa-primitives = { path = "../primitives" }
+pepa-store = { path = "../store" }
+postcard = { workspace = true, features = ["use-std"] }
+rustix = { workspace = true, features = ["process"] }
+serde = { workspace = true, features = ["derive"] }
+serde_json.workspace = true
+sha2.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+
+[lints]
+workspace = true
+
+[dev-dependencies]
+proptest.workspace = true
+tempfile.workspace = true
+
+[features]
+testing = []

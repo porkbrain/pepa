@@ -1,0 +1,30 @@
+[package]
+name = "pepa-store"
+version = "0.0.0"
+description = "The SQLite file for a service's epoch, command log, snapshots, facts and app-owned inbox tables."
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+pepa-primitives = { path = "../primitives", features = ["sqlite"] }
+rusqlite = { workspace = true, features = ["bundled", "fallible_uint"] }
+thiserror.workspace = true
+
+[lints]
+workspace = true
+
+[features]
+# Tests: opening a store as a build with extra migrations, and creating one at
+# another build's schema.
+testing = []
+
+[dev-dependencies]
+divan.workspace = true
+pepa-store = { path = ".", features = ["testing"] }
+proptest.workspace = true
+tempfile.workspace = true
+
+[[bench]]
+name = "store"
+harness = false

@@ -1,0 +1,33 @@
+# Determinism rules.
+# These apply to the whole workspace. A crate that runs on wall-clock time
+# throughout (`pepa-listener`, `pepa-server`, `pepa-telemetry`) opts out of the
+# clock rules with its own clippy.toml, which keeps random hashing disallowed.
+# Elsewhere, a single call that reads the clock or draws OS randomness carries
+# an `#[expect]` with its reason.
+
+doc-valid-idents = ["Litestream", "OpenTelemetry", "SQLite", "WebSocket", "WebSockets", ".."]
+
+disallowed-types = [
+    { path = "std::collections::HashMap", reason = "iteration order is random per process; use BTreeMap or IndexMap with a fixed hasher" },
+    { path = "std::collections::HashSet", reason = "iteration order is random per process; use BTreeSet or IndexSet with a fixed hasher" },
+    { path = "getrandom::SysRng", reason = "draws must be derived from a seed plus stable inputs", allow-invalid = true },
+]
+
+disallowed-methods = [
+    { path = "std::time::Instant::now", reason = "\"now\" is always an input" },
+    { path = "std::time::SystemTime::now", reason = "\"now\" is always an input" },
+    { path = "tokio::time::Instant::now", reason = "\"now\" is always an input", allow-invalid = true },
+    { path = "tokio::time::sleep", reason = "simulation crates do not wait on tokio's clock", allow-invalid = true },
+    { path = "tokio::time::sleep_until", reason = "simulation crates do not wait on tokio's clock", allow-invalid = true },
+    { path = "tokio::time::interval", reason = "simulation crates do not wait on tokio's clock", allow-invalid = true },
+    { path = "tokio::time::interval_at", reason = "simulation crates do not wait on tokio's clock", allow-invalid = true },
+    { path = "tokio::time::timeout", reason = "simulation crates do not wait on tokio's clock", allow-invalid = true },
+    { path = "tokio::time::timeout_at", reason = "simulation crates do not wait on tokio's clock", allow-invalid = true },
+    { path = "getrandom::fill", reason = "draws must be derived from a seed plus stable inputs", allow-invalid = true },
+    { path = "getrandom::fill_uninit", reason = "draws must be derived from a seed plus stable inputs", allow-invalid = true },
+    { path = "getrandom::u32", reason = "draws must be derived from a seed plus stable inputs", allow-invalid = true },
+    { path = "getrandom::u64", reason = "draws must be derived from a seed plus stable inputs", allow-invalid = true },
+    { path = "uuid::Uuid::new_v4", reason = "draws OS randomness", allow-invalid = true },
+    { path = "uuid::Uuid::new_v7", reason = "draws OS randomness for the random bits", allow-invalid = true },
+    { path = "uuid::Uuid::now_v7", reason = "reads the wall clock and draws OS randomness", allow-invalid = true },
+]
