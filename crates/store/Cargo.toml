@@ -3,6 +3,7 @@ name = "pepa-store"
 version = "0.0.0"
 description = "The SQLite file for a service's epoch, command log, snapshots, facts and app-owned inbox tables."
 edition.workspace = true
+license.workspace = true
 rust-version.workspace = true
 publish.workspace = true
 

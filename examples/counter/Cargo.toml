@@ -3,6 +3,7 @@ name = "pepa-example-counter"
 version = "0.0.0"
 description = "The example app, its simulation tests and the program that serves it."
 edition.workspace = true
+license.workspace = true
 rust-version.workspace = true
 publish.workspace = true
 

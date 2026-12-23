@@ -3,6 +3,7 @@ name = "pepa-lifecycle"
 version = "0.0.0"
 description = "Boot, handoff and shutdown of a service as a pure state machine."
 edition.workspace = true
+license.workspace = true
 rust-version.workspace = true
 publish.workspace = true
 

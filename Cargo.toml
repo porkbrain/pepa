@@ -4,6 +4,7 @@ members = ["crates/*", "examples/*"]
 
 [workspace.package]
 edition = "2024"
+license = "0BSD"
 rust-version = "1.100"
 publish = false
 

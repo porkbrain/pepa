@@ -3,6 +3,7 @@ name = "pepa-test-signals"
 version = "0.0.0"
 description = "What tests wait on instead of a deadline (test-only)."
 edition.workspace = true
+license.workspace = true
 rust-version.workspace = true
 publish.workspace = true
 

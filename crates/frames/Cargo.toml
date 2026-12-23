@@ -3,6 +3,7 @@ name = "pepa-frames"
 version = "0.0.0"
 description = "The WebSocket frames, close codes, limits and protocol hash, free of any app type."
 edition.workspace = true
+license.workspace = true
 rust-version.workspace = true
 publish.workspace = true
 

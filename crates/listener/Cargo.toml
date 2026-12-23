@@ -3,6 +3,7 @@ name = "pepa-listener"
 version = "0.0.0"
 description = "TCP accept and drain loop, TLS and first-request deadlines, HTTP graceful shutdown and systemd notices."
 edition.workspace = true
+license.workspace = true
 rust-version.workspace = true
 publish.workspace = true
 
