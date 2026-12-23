@@ -1019,3 +1019,166 @@ fn halted_inbox_applies_marks_before_stuck_fact_and_answers_retry_at_or_past_it(
     let at_stuck = handle.mark(mark_through(caller, FactNumber::new(2)));
     assert_eq!(at_stuck.blocking_recv().expect("answered"), Err(Retry));
 }
+
+#[test]
+fn a_handover_not_taken_while_paused_is_replaced_by_the_next() {
+    let store = TestStore::open();
+    let caller = CallerId::from(1_u32);
+
+    let (mut inbox, rx) = store.inbox();
+    let handle = inbox.handle();
+    inbox.start(Epoch::new(1));
+    collect_until(&rx, |e| e == InboxEvent::CaughtUp(FactNumber::ZERO));
+
+    inbox.pause();
+    let pending = [
+        StoreFact {
+            caller_id: caller,
+            data: vec![1],
+        },
+        StoreFact {
+            caller_id: caller,
+            data: vec![2],
+        },
+        StoreFact {
+            caller_id: caller,
+            data: vec![3],
+        },
+    ];
+    inbox.hand_over(PendingFactsAt {
+        follows: Seq::ZERO,
+        copy: SettledCopy::nth(1),
+        facts: &pending[..1],
+    });
+    inbox.hand_over(PendingFactsAt {
+        follows: Seq::ZERO,
+        copy: SettledCopy::nth(1),
+        facts: &pending[..2],
+    });
+    assert_eq!(
+        handle
+            .shown(caller, Limit::new(10))
+            .blocking_recv()
+            .expect("answered"),
+        Err(Retry)
+    );
+    assert_eq!(
+        handle
+            .mark(mark_through(caller, FactNumber::ZERO))
+            .blocking_recv()
+            .expect("answered"),
+        Err(Retry)
+    );
+
+    inbox.start(Epoch::new(1));
+    let two = handle
+        .shown(caller, Limit::new(10))
+        .blocking_recv()
+        .expect("answered")
+        .expect("shown");
+    assert_eq!(two.through, FactNumber::new(2));
+    assert_eq!(
+        two.shown,
+        [(FactNumber::new(1), false), (FactNumber::new(2), false)]
+    );
+
+    inbox.hand_over(PendingFactsAt {
+        follows: Seq::ZERO,
+        copy: SettledCopy::nth(1),
+        facts: &pending,
+    });
+    let three = handle
+        .shown(caller, Limit::new(10))
+        .blocking_recv()
+        .expect("answered")
+        .expect("shown");
+    assert_eq!(three.through, FactNumber::new(3));
+    assert_eq!(
+        three.shown,
+        [
+            (FactNumber::new(1), false),
+            (FactNumber::new(2), false),
+            (FactNumber::new(3), false),
+        ]
+    );
+}
+
+#[test]
+fn a_halted_inbox_ignores_handed_over_facts_past_the_stuck_fact() {
+    let mut store = TestStore::open();
+    let caller = CallerId::from(1_u32);
+    store.append(vec![
+        (caller, vec![1]),
+        (caller, vec![2]),
+        (caller, vec![3]),
+        (caller, UNREADABLE.to_vec()),
+        (caller, vec![5]),
+    ]);
+
+    let (mut inbox, rx) = store.inbox();
+    let handle = inbox.handle();
+    inbox.start(Epoch::new(1));
+    collect_until(&rx, |e| e == InboxEvent::Halted(FactNumber::new(4)));
+
+    let pending = [StoreFact {
+        caller_id: caller,
+        data: vec![6],
+    }];
+    inbox.hand_over(PendingFactsAt {
+        follows: Seq::new(1),
+        copy: SettledCopy::nth(1),
+        facts: &pending,
+    });
+
+    let before = handle
+        .shown(caller, Limit::new(10))
+        .blocking_recv()
+        .expect("answered")
+        .expect("shown");
+    assert_eq!(before.through, FactNumber::new(3));
+    assert_eq!(
+        before.shown,
+        [
+            (FactNumber::new(1), false),
+            (FactNumber::new(2), false),
+            (FactNumber::new(3), false),
+        ]
+    );
+
+    assert_eq!(
+        handle
+            .mark(mark_through(caller, FactNumber::new(3)))
+            .blocking_recv()
+            .expect("answered"),
+        Ok(())
+    );
+    let marked = handle
+        .shown(caller, Limit::new(10))
+        .blocking_recv()
+        .expect("answered")
+        .expect("shown");
+    assert_eq!(
+        marked.shown,
+        [
+            (FactNumber::new(1), true),
+            (FactNumber::new(2), true),
+            (FactNumber::new(3), true),
+        ]
+    );
+
+    assert_eq!(
+        handle
+            .mark(mark_through(caller, FactNumber::new(4)))
+            .blocking_recv()
+            .expect("answered"),
+        Err(Retry)
+    );
+    assert_eq!(
+        handle
+            .mark(mark_through(caller, FactNumber::new(6)))
+            .blocking_recv()
+            .expect("answered"),
+        Err(Retry)
+    );
+    assert_eq!(store.folded(), FactNumber::new(3));
+}

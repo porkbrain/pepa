@@ -214,3 +214,39 @@ async fn permits_come_back_after_a_failed_read_and_after_a_panic() {
         assert_eq!(readers.free_turns().get(), STORE_READS_AT_ONCE.get());
     }
 }
+
+#[tokio::test]
+async fn a_read_runs_off_the_async_thread_and_keeps_its_connection() {
+    let (_dir, _writer, readers) = opened();
+    let asker = std::thread::current().id();
+    for _ in 0..2 {
+        let read_on = readers
+            .read(caller(1), |_store| {
+                Ok::<_, pepa_store::Error>(std::thread::current().id())
+            })
+            .await
+            .expect("its turn")
+            .expect("read");
+        assert_ne!(read_on, asker);
+        assert_eq!(readers.idle_count().get(), 1, "one connection, reused");
+    }
+}
+
+#[tokio::test]
+async fn a_store_not_there_yet_fails_the_read_and_keeps_no_connection() {
+    let dir = crate::testing::scratch();
+    let path = dir.path().join("service.sqlite");
+    let readers = Readers::new(path.clone(), AppTables::NONE);
+
+    let missing = readers.read(caller(1), answered()).await.expect("its turn");
+    assert!(missing.is_err());
+    assert_eq!(readers.idle_count().get(), 0);
+
+    let _writer = Store::open(&path, WalCheckpoints::Sqlite, AppTables::NONE).expect("open");
+    readers
+        .read(caller(1), answered())
+        .await
+        .expect("its turn")
+        .expect("read once the store is there");
+    assert_eq!(readers.idle_count().get(), 1);
+}

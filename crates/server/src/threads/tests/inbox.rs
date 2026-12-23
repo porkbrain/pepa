@@ -1,18 +1,24 @@
+use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use pepa_example_counter::{
-    ADDITIONS_INBOX, Addition, CounterChange, CounterDelta, stored_additions,
+    ADDITIONS_INBOX, Addition, AdditionsInbox, CounterChange, CounterDelta, TABLES,
+    stored_additions,
 };
 use pepa_lifecycle::Seq;
+use pepa_primitives::sqlite::WalCheckpoints;
 use pepa_primitives::{CallerId, Limit};
-use pepa_store::{FactCount, FactNumber, Heads};
+use pepa_store::{FactCount, FactNumber, Heads, Store, Takeover};
 
 use super::counter_service::ServedAdditions;
 use super::harness::{
     AtHand, CALLER, EPOCH, Harness, History, STAKE, add, answered, changes, wall_at_start,
 };
-use crate::inbox::{InboxEvent, InboxHandle, ShownItems, collect_until};
-use crate::threads::Work;
+use crate::inbox::{
+    InboxEvent, InboxHandle, InboxHooks, InboxHooksArgs, InboxThread, ShownItems, collect_until,
+};
+use crate::testing::scratch;
+use crate::threads::{StoreMeter, StoreMeterObserver, Work};
 
 fn addition(fact: u64, delta: i64) -> Addition {
     Addition {
@@ -155,4 +161,56 @@ fn facts_handed_over_pending_are_stored_by_the_next_entry_under_their_numbers_an
         .collect();
     assert_eq!(numbered, reported);
     assert_eq!(shown_to(&at_hand.inbox, CALLER), pending, "shown once");
+}
+
+#[derive(Default)]
+struct RecordingMeterObserver {
+    unfolded: Mutex<Option<FactCount>>,
+}
+
+impl StoreMeterObserver for RecordingMeterObserver {
+    fn on_unfolded_facts(&self, unfolded: FactCount) {
+        *self.unfolded.lock().expect("lock") = Some(unfolded);
+    }
+}
+
+#[tokio::test]
+async fn store_meter_reports_unfolded_facts_even_without_a_running_inbox() {
+    let dir = scratch();
+    let path = dir.path().join("service.sqlite");
+    let observer = Arc::new(RecordingMeterObserver::default());
+    let mut meter = StoreMeter::with_observer(path.clone(), TABLES, Arc::clone(&observer));
+    let recorded = || *observer.unfolded.lock().expect("lock");
+
+    // Before the store exists, measuring does not fail or report a stale count.
+    meter.measure().await;
+    assert_eq!(recorded(), None);
+
+    let mut store = Store::open(&path, WalCheckpoints::Sqlite, TABLES).expect("open");
+    let head = store.head().expect("head");
+    assert_eq!(store.take_over(head).expect("take over"), Takeover::Won);
+    let mut history = History::new();
+    for delta in 1..=4 {
+        history = history.command(wall_at_start(), CALLER, add(delta));
+    }
+    store.append(EPOCH, &history.entries).expect("append");
+
+    // No inbox thread is running (as when it stopped or died); meter still sees lag.
+    meter.measure().await;
+    assert_eq!(recorded(), Some(FactCount::new(4)));
+
+    // Once an inbox catches up, the count returns to 0.
+    let (tx, rx) = std::sync::mpsc::channel();
+    let mut inbox = InboxThread::with_hooks(InboxHooksArgs {
+        inbox: ServedAdditions(AdditionsInbox {
+            additions_per_write: Limit::new(100),
+        }),
+        path,
+        checkpoints: WalCheckpoints::Sqlite,
+        hooks: InboxHooks::observed(tx),
+    });
+    inbox.start(EPOCH);
+    collect_until(&rx, |e| e == InboxEvent::CaughtUp(FactNumber::new(4)));
+    meter.measure().await;
+    assert_eq!(recorded(), Some(FactCount::ZERO));
 }

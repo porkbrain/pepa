@@ -567,8 +567,10 @@ impl<A: App> Envelope<A> {
         &self.app
     }
 
-    #[cfg(test)]
-    pub(super) fn app_mut(&mut self) -> &mut A {
+    /// Mutable access to the inner app state, bypassing command logging, clock
+    /// advancement, and replay checks. Intended for tests and fixture builders.
+    #[must_use]
+    pub fn app_mut(&mut self) -> &mut A {
         &mut self.app
     }
 

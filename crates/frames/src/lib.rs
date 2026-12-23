@@ -363,10 +363,18 @@ impl<T> Encoded<T> {
     where
         T: Serialize,
     {
-        Self::encode_raw(value)
+        Self::encode_as(value)
     }
 
-    fn encode_raw(value: &impl Serialize) -> Self {
+    /// Encodes an outer wire wrapper (such as an app's tagged push enum) while
+    /// keeping `T` as the phantom tag so one push cannot be sent where another
+    /// belongs.
+    ///
+    /// # Panics
+    ///
+    /// Panics if `value` fails to serialize to JSON in memory.
+    #[must_use]
+    pub fn encode_as(value: &impl Serialize) -> Self {
         Self {
             text: serde_json::to_string(value).expect("serializing to memory never fails"),
             message: PhantomData,
@@ -394,7 +402,7 @@ pub struct WelcomeArgs<E = NoExtra> {
 
 #[must_use]
 pub fn welcome<E: Serialize>(args: WelcomeArgs<E>) -> Encoded<Welcome<E>> {
-    Encoded::encode_raw(&Frame::<(), E>::Welcome(Welcome {
+    Encoded::encode_as(&Frame::<(), E>::Welcome(Welcome {
         now: args.now.into(),
         caller: args.caller.into(),
         extra: args.extra,
@@ -403,12 +411,12 @@ pub fn welcome<E: Serialize>(args: WelcomeArgs<E>) -> Encoded<Welcome<E>> {
 
 #[must_use]
 pub fn reply<R: Serialize>(req_id: ReqId, outcome: Outcome<R>) -> Encoded<Reply<R>> {
-    Encoded::encode_raw(&Frame::<R, NoExtra>::Reply(Reply { req_id, outcome }))
+    Encoded::encode_as(&Frame::<R, NoExtra>::Reply(Reply { req_id, outcome }))
 }
 
 #[must_use]
 pub fn service(freeze: Freeze) -> Encoded<ServiceView> {
-    Encoded::encode_raw(&Frame::<(), NoExtra>::Service(ServiceView { freeze }))
+    Encoded::encode_as(&Frame::<(), NoExtra>::Service(ServiceView { freeze }))
 }
 
 /// Tag distinguishing synthetic service frames in client tests.
@@ -434,17 +442,17 @@ impl ServiceMark {
 #[cfg(feature = "testing")]
 #[must_use]
 pub fn service_marked(mark: ServiceMark) -> Encoded<ServiceView> {
-    Encoded::encode_raw(&json!({"service": {"freeze": Freeze::Unfrozen, "mark": mark.get()}}))
+    Encoded::encode_as(&json!({"service": {"freeze": Freeze::Unfrozen, "mark": mark.get()}}))
 }
 
 #[must_use]
 pub fn notice(notice: ClientNotice) -> Encoded<Notice> {
-    Encoded::encode_raw(&Frame::<(), NoExtra>::Notice(notice.into()))
+    Encoded::encode_as(&Frame::<(), NoExtra>::Notice(notice.into()))
 }
 
 #[must_use]
 pub fn heartbeat() -> Encoded<Heartbeat> {
-    Encoded::encode_raw(&Frame::<(), NoExtra>::Heartbeat(Heartbeat {}))
+    Encoded::encode_as(&Frame::<(), NoExtra>::Heartbeat(Heartbeat {}))
 }
 
 /// Merges JSON Schema definitions for server-serialized (`sent`) and

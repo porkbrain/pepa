@@ -925,10 +925,13 @@ impl Store {
     /// Hands `each` the facts after `after`, in order, one at a time.
     /// Stops at the first error.
     ///
+    /// Holds one read transaction for the whole scan, which blocks `WAL`
+    /// checkpoints on a live store; use [`Self::open_copy`] or
+    /// [`Self::facts_after`] when scanning a running service's store.
+    ///
     /// # Errors
     ///
     /// Fails if SQLite or `each` does.
-    #[cfg(any(test, feature = "testing"))]
     pub fn for_each_fact<E: From<Error>>(
         &self,
         after: FactNumber,
@@ -953,10 +956,13 @@ impl Store {
     /// Hands `each` the log entries after `after`, in order, one at a time,
     /// so the whole log is never in memory. Stops at the first error.
     ///
+    /// Holds one read transaction for the whole scan, which blocks `WAL`
+    /// checkpoints on a live store; use [`Self::open_copy`] or
+    /// [`Self::entries_after`] when scanning a running service's store.
+    ///
     /// # Errors
     ///
     /// Fails if SQLite or `each` does.
-    #[cfg(any(test, feature = "testing"))]
     pub fn for_each_entry<E: From<Error>>(
         &self,
         after: Seq,

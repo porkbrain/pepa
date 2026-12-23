@@ -212,3 +212,22 @@ fn service_marked_tags_an_unfrozen_service_frame() {
         r#"{"service":{"freeze":"unfrozen","mark":7}}"#
     );
 }
+
+#[test]
+fn encode_as_serializes_a_tagged_wrapper_while_keeping_the_payload_phantom_type() {
+    #[derive(Serialize)]
+    struct CounterView {
+        value: u64,
+    }
+
+    #[derive(Serialize)]
+    #[serde(rename_all = "snake_case")]
+    enum AppPush {
+        Counter(CounterView),
+    }
+
+    let encoded: Encoded<CounterView> =
+        Encoded::encode_as(&AppPush::Counter(CounterView { value: 42 }));
+    assert_eq!(encoded.as_str(), r#"{"counter":{"value":42}}"#);
+    assert_eq!(encoded.into_string(), r#"{"counter":{"value":42}}"#);
+}
