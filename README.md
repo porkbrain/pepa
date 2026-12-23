@@ -1,5 +1,7 @@
 # pepa
 
+[![CI](https://github.com/porkbrain/pepa/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/porkbrain/pepa/actions/workflows/ci.yml)
+
 A Linux Rust framework for services that hold live state in memory over a `SQLite` command log and hand over to a new build without dropping a command, plus foundational crates for `SQLite`-backed `HTTPS` services.
 The API evolves freely, so pin a commit.
 Building and testing take `rustup`, `just`, `python3`, a C compiler, `sccache` (`just sccache-install`) and `cargo-nextest` (`just nextest-install`).
